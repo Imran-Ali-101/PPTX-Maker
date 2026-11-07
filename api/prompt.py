@@ -50,7 +50,9 @@ Click/with-previous/after-previous, duration, delay and slide transitions are se
 === OUTPUT ===
 1. One HTML code block containing all slides (single file, slides separated by <!-- slide -->). No explanation inside the code block.
 2. After it, a table with columns: Slide | Element number (1-based, in DOM order among elements that have data-type) | What it is | data-order used. Also suggest one slide transition for the deck (fade / push / wipe / none).
-3. List any limitation or approximation you made."""
+3. List any limitation or approximation you made.
+
+Also suggest one slide transition for the deck (e.g. fade, push, wipe, morph, vortex, ripple, doors, none)."""
 
 
 class handler(BaseHTTPRequestHandler):

@@ -69,18 +69,75 @@ button{-webkit-tap-highlight-color:transparent}
   </div>
 
   <div class="card anim-up d3">
-   <div class="mb-4 flex flex-wrap items-center gap-2"><span class="step">2</span><h2 class="font-semibold">Animation &amp; transition</h2><span class="text-xs text-slate-500">applied to every slide</span></div>
-   <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+   <div class="mb-4 flex flex-wrap items-center gap-2"><span class="step">2</span><h2 class="font-semibold">Element animation</h2><span class="text-xs text-slate-500">Global · applies to all slides unless customized</span></div>
+   <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
     <div><label class="lbl">Animation</label><select id="anim" class="inp"><option>fade</option><option>appear</option></select></div>
     <div><label class="lbl">Duration (s)</label><input id="dur" type="number" step="0.1" value="0.5" class="inp"></div>
     <div><label class="lbl">Delay (s)</label><input id="delay" type="number" step="0.1" value="0" class="inp"></div>
     <div><label class="lbl">New group</label><select id="group" class="inp"><option value="after">After previous</option><option value="click">On click</option></select></div>
     <div><label class="lbl">Same order, rest</label><select id="same" class="inp"><option value="with">With previous</option><option value="after">After previous</option></select></div>
-    <div><label class="lbl">Transition</label><select id="trans" class="inp"><option value="push">Push</option><option value="fade">Fade</option><option value="wipe">Wipe</option><option value="none">None</option></select></div>
-    <div><label class="lbl">Speed</label><select id="speed" class="inp"><option value="med">Medium</option><option value="slow">Slow</option><option value="fast">Fast</option></select></div>
+   </div>
+  </div>
+
+  <div class="card anim-up d3">
+   <div class="mb-4 flex flex-wrap items-center gap-2"><span class="step">3</span><h2 class="font-semibold">Slide transition</h2></div>
+   <label class="lbl">Transition</label>
+   <span class="text-xs text-slate-500">Global · applies to all slides unless customized</span>
+   <select id="trans" class="inp">
+    <option value="none">None</option>
+    <optgroup label="Subtle">
+     <option value="morph">Morph</option>
+     <option value="fade" selected>Fade</option>
+     <option value="fadeblack">Fade through black</option>
+     <option value="cut">Cut</option>
+     <option value="cutblack">Cut through black</option>
+     <option value="push">Push</option>
+     <option value="wipe">Wipe</option>
+     <option value="cover">Cover</option>
+     <option value="pull">Uncover</option>
+     <option value="split">Split</option>
+     <option value="randomBar">Random bars</option>
+     <option value="shape_circle">Shape: Circle</option>
+     <option value="shape_diamond">Shape: Diamond</option>
+     <option value="shape_plus">Shape: Plus</option>
+     <option value="wedge">Wedge</option>
+     <option value="wheel">Wheel</option>
+     <option value="zoom">Zoom</option>
+    </optgroup>
+    <optgroup label="Exciting">
+     <option value="dissolve">Dissolve</option>
+     <option value="checker">Checkerboard</option>
+     <option value="blinds">Blinds</option>
+     <option value="comb">Comb</option>
+     <option value="strips">Strips</option>
+     <option value="newsflash">Newsflash</option>
+     <option value="random">Random</option>
+     <option value="vortex">Vortex</option>
+     <option value="switch">Switch</option>
+     <option value="flip">Flip</option>
+     <option value="ripple">Ripple</option>
+     <option value="honeycomb">Honeycomb</option>
+     <option value="prism">Prism</option>
+     <option value="doors">Doors</option>
+     <option value="window">Window</option>
+     <option value="ferris">Ferris wheel</option>
+     <option value="gallery">Gallery</option>
+     <option value="conveyor">Conveyor</option>
+     <option value="pan">Pan</option>
+     <option value="glitter">Glitter</option>
+     <option value="warp">Warp</option>
+     <option value="flythrough">Fly through</option>
+     <option value="flash">Flash</option>
+     <option value="shred">Shred</option>
+     <option value="reveal">Reveal</option>
+    </optgroup>
+   </select>
+   <div class="mt-3 grid grid-cols-3 gap-3">
+    <div><label class="lbl">Direction</label><select id="dir" class="inp"><option value="l">Left</option><option value="r">Right</option><option value="u">Up</option><option value="d">Down</option></select></div>
+    <div><label class="lbl">Duration (s)</label><input id="tdur" type="number" step="0.1" min="0.1" value="1" class="inp"></div>
     <div><label class="lbl">Auto advance (s)</label><input id="auto" type="number" step="0.5" value="0" class="inp"></div>
    </div>
-   <label class="mt-4 flex items-center gap-2 text-sm"><input id="first" type="checkbox" checked class="h-4 w-4 rounded accent-indigo-600"> No transition on slide 1</label>
+   <label class="mt-4 flex items-center gap-2 text-sm"><input id="first" type="checkbox" class="h-4 w-4 rounded accent-indigo-600"> No transition on slide 1</label>
   </div>
 
   <div id="libs" class="card space-y-2">
@@ -89,10 +146,21 @@ button{-webkit-tap-highlight-color:transparent}
    <button id="libs_r" class="hidden rounded-xl bg-slate-700 px-4 py-2 text-sm font-semibold text-white">Retry</button>
   </div>
 
+  <div id="ps_card" class="card anim-up d3 hidden">
+   <p class="text-sm text-slate-600">Need different settings for some slides?
+    <button type="button" id="ps_toggle" class="font-semibold text-indigo-600 underline underline-offset-2">Customize per slide</button></p>
+   <p class="mt-1 text-xs text-slate-500">Slides you don't change follow the global settings. Slides you change stay as they are.</p>
+   <div id="ps_list" class="mt-3 hidden max-h-96 space-y-2 overflow-y-auto pr-1"></div>
+  </div>
+
   <button id="go" disabled class="anim-up d4 w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition duration-200 hover:brightness-110 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50">Create PPTX</button>
  </section>
 
  <section id="p_prompt" class="hidden space-y-4">
+  <div class="flex gap-3 rounded-2xl border-l-4 border-amber-400 bg-amber-50 p-4 shadow-sm">
+   <span class="text-xl leading-none">💡</span>
+   <p class="text-sm font-semibold leading-relaxed text-amber-900">আপনি যত বেশি data Claude কে দিবেন এবং যত সুন্দর করে Claude কে বুঝাতে পারবেন আপনি কী চান, আপনার presentation slide তত সুন্দর হবে।</p>
+  </div>
   <div class="card">
    <div class="mb-4 flex items-center gap-2"><span class="step">1</span><h2 class="font-semibold">Describe your deck</h2></div>
    <div class="grid gap-3 sm:grid-cols-2">
@@ -324,7 +392,7 @@ $('go').onclick=async()=>{
   try{
     const hf=$('html').files[0];if(!hf)throw Error('Please choose an HTML file first');
     const g={anim:$('anim').value,dur:+$('dur').value,delay:+$('delay').value,group:$('group').value,same:$('same').value,
-      trans:$('trans').value,speed:$('speed').value,auto:+$('auto').value,first:$('first').checked};
+      trans:$('trans').value,dir:$('dir').value,tdur:+$('tdur').value,auto:+$('auto').value,first:$('first').checked};
     let raw=await hf.text();
     if(!CHK.ok)throw Error('Some required files are missing or invalid. See the file check above.');
     for(const k of refsOf(raw).req.keys())if(!CHK.map.has(k))throw Error('File check is outdated, please reselect the files');
@@ -343,7 +411,13 @@ $('go').onclick=async()=>{
     }
 
     log('Contacting server...');
-    const plan=await callPlan({g,slides:caps.map(c=>({bg:c.bg,items:c.items.map(({png,...r})=>r)}))});
+    const perG=k=>{
+      const s=PS[k];
+      if(!s||!s.custom)return undefined;
+      const v=psVals(k);
+      return {anim:v.anim,dur:+v.dur,delay:+v.delay,group:v.group,same:v.same,trans:v.trans,dir:v.dir,tdur:+v.tdur,auto:+v.auto,first:false};
+    };
+    const plan=await callPlan({g,slides:caps.map((c,k)=>({bg:c.bg,g:perG(k),items:c.items.map(({png,...r})=>r)}))});
     if(!plan.slides||plan.slides.length!=caps.length)throw Error('Bad response from server');
     setBar(80);
 
@@ -462,6 +536,64 @@ $('p_copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('p_out').value)}catch(e){$('p_out').select();document.execCommand('copy')}
   b.textContent='Copied!';setTimeout(()=>b.textContent='Copy prompt',1500);
 };
+
+
+// ---------- Per-slide customization ----------
+const FIELDS=['anim','dur','delay','group','same','trans','dir','tdur','auto'];
+const FLBL={anim:'Animation',dur:'Anim. duration (s)',delay:'Delay (s)',group:'New group',same:'Same order, rest',trans:'Transition',dir:'Direction',tdur:'Trans. duration (s)',auto:'Auto advance (s)'};
+let PS=[];
+const slideCount=html=>html.split(new RegExp('<'+'!--\\s*slide\\s*--'+'>','i')).filter(c=>c.trim()).length;
+const psVals=k=>Object.fromEntries(FIELDS.map(f=>[f,$(`ps${k}_${f}`).value]));
+function psSync(k){
+  for(const f of FIELDS)$(`ps${k}_${f}`).value=$(f).value;
+}
+function psMark(k,custom){
+  PS[k].custom=custom;
+  const b=$('psb'+k);
+  b.textContent=custom?'Custom':'Global';
+  b.className='rounded-full px-2 py-0.5 text-xs '+(custom?'bg-indigo-100 text-indigo-700':'bg-slate-100 text-slate-500');
+  $('psr'+k).classList.toggle('hidden',!custom);
+}
+function renderPer(n){
+  const box=$('ps_list');box.innerHTML='';
+  PS=Array.from({length:n},()=>({custom:false}));
+  for(let k=0;k<n;k++){
+    const d=document.createElement('details');
+    d.className='rounded-xl border border-slate-200 bg-white';
+    d.innerHTML=`<summary class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium"><span>Slide ${k+1}</span><span id="psb${k}"></span><button type="button" id="psr${k}" class="ml-auto hidden text-xs font-semibold text-indigo-600">Reset</button></summary><div id="psg${k}" class="grid grid-cols-2 gap-3 border-t border-slate-100 p-3 sm:grid-cols-3"></div>`;
+    box.appendChild(d);
+    const grid=d.querySelector('#psg'+k);
+    for(const f of FIELDS){
+      const w=document.createElement('div');
+      const l=document.createElement('label');l.className='lbl';l.textContent=FLBL[f];
+      const el=$(f).cloneNode(true);el.id=`ps${k}_${f}`;el.value=$(f).value;
+      const on=()=>{psMark(k,true)};
+      el.addEventListener('input',on);el.addEventListener('change',on);
+      w.append(l,el);grid.appendChild(w);
+    }
+    psMark(k,false);
+    $('psr'+k).onclick=e=>{e.preventDefault();e.stopPropagation();psSync(k);psMark(k,false)};
+  }
+}
+// global change -> only non-customized slides follow
+for(const f of FIELDS){
+  const fn=()=>{PS.forEach((s,k)=>{if(!s.custom)psSync(k)})};
+  $(f).addEventListener('input',fn);$(f).addEventListener('change',fn);
+}
+$('ps_toggle').onclick=()=>{
+  const l=$('ps_list'),open=l.classList.toggle('hidden');
+  $('ps_toggle').textContent=open?'Customize per slide':'Hide per-slide settings';
+};
+async function onHtml(){
+  const hf=$('html').files[0];
+  if(!hf){$('ps_card').classList.add('hidden');PS=[];return}
+  try{
+    const n=slideCount(await hf.text());
+    if(n){renderPer(n);$('ps_card').classList.remove('hidden')}
+    else $('ps_card').classList.add('hidden');
+  }catch(e){}
+}
+$('html').addEventListener('change',onHtml);
 
 // ---------- Start ----------
 $('html').addEventListener('change',runCheck);
