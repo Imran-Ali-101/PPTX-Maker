@@ -1,0 +1,414 @@
+<!doctype html>
+< lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPTX Maker | HTML to Animated PowerPoint</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style type="text/tailwindcss">
+@layer components{
+ .card{@apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900}
+ .lbl{@apply mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400}
+ .inp{@apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100}
+ .step{@apply flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white}
+ .tab{@apply flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition}
+}
+</style></head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+<header class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-4 pb-16 pt-10 text-white">
+ <div class="mx-auto max-w-3xl">
+  <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">Your files stay in your browser · only layout data is sent</span>
+  <span id="srv" class="ml-1 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">Server: connecting…</span>
+  <h1 class="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">PPTX Maker</h1>
+  <p class="mt-2 max-w-xl text-sm text-white/80 sm:text-base">Turn a single HTML file into a real PowerPoint with editable text boxes, equations and entrance animations.</p>
+ </div>
+</header>
+
+<main class="mx-auto -mt-10 max-w-3xl space-y-4 px-4 pb-16">
+ <div class="flex gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+  <button id="t_convert" class="tab" onclick="tab('convert')">Convert</button>
+  <button id="t_prompt" class="tab" onclick="tab('prompt')">Prompt Builder</button>
+ </div>
+
+ <section id="p_convert" class="space-y-4">
+  <div class="card">
+   <div class="mb-4 flex items-center gap-2"><span class="step">1</span><h2 class="font-semibold">Files</h2></div>
+   <label class="lbl">HTML file (slides separated by &lt;!-- slide --&gt;)</label>
+   <input type="file" id="html" accept=".html,.htm" class="inp cursor-pointer file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1 file:text-sm file:font-medium file:text-white">
+   <label class="lbl mt-4">Images used in the HTML (optional, multiple). Matched by file name, any path works.</label>
+   <input type="file" id="imgs" accept="image/*" multiple class="inp cursor-pointer file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-1 file:text-sm file:font-medium file:text-white">
+   <div id="chk" class="mt-4 hidden rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700">
+      <p class="mb-2 text-xs text-slate-500">Required image files (matched by file name, any folder, upper/lower case ignored). Select all of them at once.</p>
+      <div id="chk_sum" class="mb-2 font-semibold"></div>
+      <div id="chk_rows" class="space-y-1 break-all font-mono text-xs"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="mb-4 flex items-center gap-2"><span class="step">2</span><h2 class="font-semibold">Animation &amp; transition</h2><span class="text-xs text-slate-500">applied to every slide</span></div>
+   <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div><label class="lbl">Animation</label><select id="anim" class="inp"><option>fade</option><option>appear</option></select></div>
+    <div><label class="lbl">Duration (s)</label><input id="dur" type="number" step="0.1" value="0.5" class="inp"></div>
+    <div><label class="lbl">Delay (s)</label><input id="delay" type="number" step="0.1" value="0" class="inp"></div>
+    <div><label class="lbl">New group</label><select id="group" class="inp"><option value="after">After previous</option><option value="click">On click</option></select></div>
+    <div><label class="lbl">Same order, rest</label><select id="same" class="inp"><option value="with">With previous</option><option value="after">After previous</option></select></div>
+    <div><label class="lbl">Transition</label><select id="trans" class="inp"><option value="push">Push</option><option value="fade">Fade</option><option value="wipe">Wipe</option><option value="none">None</option></select></div>
+    <div><label class="lbl">Speed</label><select id="speed" class="inp"><option value="med">Medium</option><option value="slow">Slow</option><option value="fast">Fast</option></select></div>
+    <div><label class="lbl">Auto advance (s)</label><input id="auto" type="number" step="0.5" value="0" class="inp"></div>
+   </div>
+   <label class="mt-4 flex items-center gap-2 text-sm"><input id="first" type="checkbox" checked class="h-4 w-4 rounded accent-indigo-600"> No transition on slide 1</label>
+  </div>
+
+  <div id="libs" class="card space-y-2">
+   <div class="flex items-center justify-between text-sm"><span id="libs_t" class="text-slate-600 dark:text-slate-300">Loading libraries...</span><span id="libs_p" class="font-semibold tabular-nums">0%</span></div>
+   <div class="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><i id="libs_b" class="block h-full w-0 rounded-full bg-emerald-500 transition-all"></i></div>
+   <button id="libs_r" class="hidden rounded-xl bg-slate-700 px-4 py-2 text-sm font-semibold text-white">Retry</button>
+  </div>
+  <button id="go" disabled class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110 active:scale-[.99] disabled:opacity-50">Create PPTX</button>
+  <div class="card space-y-3">
+   <div id="bar" class="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><i class="block h-full w-0 rounded-full bg-indigo-600 transition-all"></i></div>
+   <pre id="log" class="max-h-44 overflow-auto whitespace-pre-wrap font-mono text-xs text-slate-600 dark:text-slate-400">Ready.</pre>
+   <a id="dl" download="slides.pptx" class="hidden rounded-xl bg-emerald-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-emerald-500">Download slides.pptx</a>
+  </div>
+ </section>
+
+ <section id="p_prompt" class="hidden space-y-4">
+  <div class="card">
+   <div class="mb-4 flex items-center gap-2"><span class="step">1</span><h2 class="font-semibold">Describe your deck</h2></div>
+   <div class="grid gap-3 sm:grid-cols-2">
+    <div class="sm:col-span-2"><label class="lbl">Topic / content</label><input id="p_topic" class="inp" placeholder="e.g. How photosynthesis works"></div>
+    <div><label class="lbl">Number of slides</label><input id="p_slides" type="number" min="0" value="0" class="inp"></div>
+    <div><label class="lbl">Language</label><input id="p_lang" class="inp" value="English"></div>
+    <div class="sm:col-span-2"><label class="lbl">Style / theme / colors</label><input id="p_style" class="inp" placeholder="e.g. dark navy, neon accents, minimal"></div>
+    <div class="sm:col-span-2"><label class="lbl">Special effects (e.g. spotlight on right, then left)</label><input id="p_effects" class="inp"></div>
+    <div class="sm:col-span-2"><label class="lbl">Changes to the reference .pptx (if you attach one)</label><textarea id="p_changes" rows="2" class="inp"></textarea></div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="mb-3 flex items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="step">2</span><h2 class="font-semibold">Copy into your AI</h2></div>
+    <button id="p_copy" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500">Copy prompt</button></div>
+   <textarea id="p_out" readonly class="inp h-72 font-mono text-xs"></textarea>
+   <p class="mt-2 text-xs text-slate-500">Save the AI's HTML output as a .html file, then use the Convert tab.</p>
+  </div>
+ </section>
+
+ <footer class="pt-4 text-center text-xs text-slate-500">Developed by Md. Imran Ali, CSE, Rajshahi University, Bangladesh</footer>
+</main>
+<iframe id="stage" style="position:fixed;left:-99999px;top:0;width:1280px;height:720px;border:0"></iframe>
+<script>
+const $=id=>document.getElementById(id);
+const log=m=>{const l=$('log');l.textContent+=m+'\n';l.scrollTop=1e9};
+const rd=f=>new Promise((res,rej)=>{const x=new FileReader();x.onload=()=>res(x.result);x.onerror=()=>rej(x.error);x.readAsDataURL(f)});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let libsReady=false,running=false,CHK={ok:false,map:new Map()};
+const refreshGo=()=>{$('go').disabled=!(libsReady&&CHK.ok&&!running)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const MJ='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';
+
+// ---------- Server (cold-start aware) ----------
+async function ping(){
+  const s=$('srv');s.textContent='Server: connecting...';
+  const t=setTimeout(()=>{s.textContent='Server: cold start, waking up...'},1200);
+  try{
+    const r=await fetch('/api/plan',{cache:'no-store'});
+    if(!r.ok)throw Error();
+    s.textContent='Server: ready';
+  }catch(e){s.textContent='Server: unreachable'}
+  clearTimeout(t);
+}
+async function callPlan(body){
+  const t=setTimeout(()=>log('Server is starting (cold start), please wait...'),1500);
+  try{
+    for(let a=0;;a++){
+      try{
+        const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok)throw Object.assign(Error(j.error||('Server error '+r.status)),{fatal:r.status<500});
+        return j;
+      }catch(e){
+        if(e.fatal||a>=2)throw e;
+        log('Server busy, retrying...');await sleep(1200*(a+1));
+      }
+    }
+  }finally{clearTimeout(t)}
+}
+
+// ---------- Image references, upload check, inlining ----------
+const IMG_EXT=/\.(png|jpe?g|gif|webp|svg|bmp|avif|ico)$/i;
+const MEDIA_EXT=/\.(mp4|webm|mov|mkv|avi|ogv|mp3|wav|ogg|m4a)$/i;
+const ATTR_RE=/((?:src|href|poster)\s*=\s*)(["'])([^"']+)\2/gi;
+const URL_RE=/url\(\s*(["']?)([^)"']+)\1\s*\)/gi;
+const fkey=n=>n.toLowerCase();
+const isData=p=>/^(data:|#|blob:|javascript:|mailto:)/i.test(p);
+const isExt=p=>/^(https?:)?\/\//i.test(p);
+function baseName(p){
+  let n=p.split(/[?#]/)[0].replace(/\\/g,'/').split('/').pop();
+  try{n=decodeURIComponent(n)}catch(e){}
+  return n;
+}
+// Which local files does the HTML need?
+function refsOf(html){
+  const req=new Map(),ext=new Set(),media=new Set();
+  const add=p=>{
+    if(isData(p))return;
+    const n=baseName(p);
+    if(isExt(p)){if(IMG_EXT.test(n))ext.add(p.slice(0,70));return}
+    if(MEDIA_EXT.test(n)){media.add(n);return}
+    if(IMG_EXT.test(n))req.set(fkey(n),n);
+  };
+  html.replace(ATTR_RE,(m,a,q,p)=>{add(p);return m});
+  html.replace(URL_RE,(m,q,p)=>{add(p);return m});
+  return {req,ext,media,dyn:/<(video|audio|iframe)\b/i.test(html)};
+}
+function inlineImgs(html,map){
+  const look=p=>{
+    if(isData(p)||isExt(p))return null;
+    const n=baseName(p);
+    return IMG_EXT.test(n)?(map.get(fkey(n))||null):null;
+  };
+  return html
+    .replace(ATTR_RE,(m,a,q,p)=>{const d=look(p);return d?a+q+d+q:m})
+    .replace(URL_RE,(m,q,p)=>{const d=look(p);return d?`url(${d})`:m});
+}
+// Read + verify one uploaded file (full read, valid image)
+const CACHE=new Map();
+async function entry(f){
+  const sig=f.name+'|'+f.size+'|'+f.lastModified;
+  if(CACHE.has(sig))return CACHE.get(sig);
+  const e={size:f.size,state:'bad',why:''};
+  if(!f.size)e.why='empty file (0 bytes)';
+  else try{
+    const data=await rd(f);
+    const b64=data.slice(data.indexOf(',')+1);
+    if(b64.length<Math.floor(f.size/3)*4)throw Error('incomplete');
+    const im=new Image();im.src=data;await im.decode();
+    if(!im.naturalWidth&&!/svg/i.test((f.type||'')+f.name))throw Error('invalid');
+    e.data=data;e.state='ok';
+  }catch(err){e.why='unreadable, incomplete or not a valid image'}
+  CACHE.set(sig,e);return e;
+}
+// Upload checklist shown to the user; export stays disabled until everything required is OK
+let chkTok=0;
+async function runCheck(){
+  const tok=++chkTok;CHK={ok:false,map:new Map()};refreshGo();
+  const box=$('chk'),sum=$('chk_sum'),list=$('chk_rows');
+  const hf=$('html').files[0];
+  if(!hf){box.classList.add('hidden');return}
+  box.classList.remove('hidden');sum.textContent='Checking files...';list.innerHTML='';
+  let html;
+  try{html=await hf.text()}catch(e){sum.textContent='❌ Cannot read the HTML file';return}
+  const {req,ext,media,dyn}=refsOf(html);
+  const by=new Map();
+  for(const f of $('imgs').files){const k=fkey(f.name);if(!by.has(k))by.set(k,[]);by.get(k).push(f)}
+  const rows=[],map=new Map();let bad=0;
+  for(const [k,name] of req){
+    const fs=by.get(k)||[];
+    if(!fs.length){rows.push(['x',name,'not uploaded']);bad++;continue}
+    if(fs.length>1){rows.push(['x',name,'uploaded '+fs.length+' times, keep only one']);bad++;continue}
+    const e=await entry(fs[0]);
+    if(tok!==chkTok)return;
+    if(e.state=='ok'){rows.push(['ok',name,Math.max(1,Math.round(e.size/1024))+' KB']);map.set(k,e.data)}
+    else{rows.push(['x',name,e.why]);bad++}
+  }
+  if(tok!==chkTok)return;
+  for(const n of media)rows.push(['w',n,'video/audio cannot be converted']);
+  if(dyn)rows.push(['w','video / audio / iframe tag','cannot be converted (at most a still frame or blank)']);
+  for(const u of ext)rows.push(['w',u,'external image, may not render. Upload it and use its file name']);
+  for(const [k,fs] of by)if(!req.has(k))rows.push(['n',fs[0].name,'not used in the HTML']);
+  const ic={ok:'✅',x:'❌',w:'⚠️',n:'▫️'},cl={ok:'text-emerald-600',x:'text-red-600',w:'text-amber-600',n:'text-slate-500'};
+  list.innerHTML=rows.map(([t,n,m])=>`<div class="${cl[t]}">${ic[t]} <b>${esc(n)}</b> <span class="opacity-80">- ${esc(m)}</span></div>`).join('');
+  sum.textContent=bad?`❌ ${bad} of ${req.size} required image file(s) missing or invalid. Export is disabled.`
+    :req.size?`✅ All ${req.size} required image file(s) are ready.`:'✅ No image files needed.';
+  CHK={ok:!bad,map};refreshGo();
+}
+async function waitImages(doc,w){
+  const dec=im=>im.decode?im.decode().catch(()=>{}):new Promise(r=>{im.onload=im.onerror=r});
+  const jobs=[...doc.images].map(dec);
+  for(const e of doc.querySelectorAll('[data-type],[data-type] *')){
+    for(const m of (w.getComputedStyle(e).backgroundImage||'').matchAll(/url\(["']?([^"')]+)["']?\)/g)){
+      const im=new Image();im.src=m[1];jobs.push(dec(im));
+    }
+  }
+  await Promise.race([Promise.all(jobs),sleep(8000)]);
+}
+
+// ---------- Render and capture slides (browser only) ----------
+async function capture(html,needMath){
+  const f=$('stage');
+  const doc0='<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0}mjx-container[display=true]{margin:0!important;text-align:left!important}</style></head><body>'+html+'</body></html>';
+  await new Promise(r=>{f.onload=r;f.srcdoc=doc0});
+  const w=f.contentWindow,doc=f.contentDocument;
+  if(needMath){
+    w.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},svg:{fontCache:'none'},startup:{typeset:false}};
+    const ms=doc.createElement('script');ms.textContent=await getMJ();doc.head.appendChild(ms);
+    await w.MathJax.startup.promise;await w.MathJax.typesetPromise();
+    if(doc.querySelector('mjx-merror'))throw Error('LaTeX syntax error found (mjx-merror)');
+  }
+  await doc.fonts.ready;await waitImages(doc,w);await sleep(100);
+  const bgEl=doc.querySelector('[data-bg]');
+  const bg=bgEl?w.getComputedStyle(bgEl).backgroundColor:'rgb(255,255,255)';
+  const items=[];
+  for(const [i,e] of [...doc.querySelectorAll('[data-type]')].entries()){
+    const r=e.getBoundingClientRect(),s=w.getComputedStyle(e);
+    const it={i,t:e.dataset.type,o:+(e.dataset.order||0),x:r.x,y:r.y,w:r.width,h:r.height,
+      text:e.innerText||'',fs:parseFloat(s.fontSize),b:parseInt(s.fontWeight)>=600,c:s.color,al:s.textAlign,ff:s.fontFamily};
+    if(it.t=='eq'||it.t=='img'){
+      it.png=await htmlToImage.toPng(e,{pixelRatio:3,skipFonts:true,width:Math.ceil(r.width),height:Math.ceil(r.height),style:{position:'relative',left:'0px',top:'0px',right:'auto',bottom:'auto',margin:'0px',boxSizing:'border-box'}});
+    }
+    items.push(it);
+  }
+  return {items,bg};
+}
+
+$('go').onclick=async()=>{
+  running=true;refreshGo();$('log').textContent='';$('dl').style.display='none';
+  try{
+    const hf=$('html').files[0];if(!hf)throw Error('Please choose an HTML file first');
+    const g={anim:$('anim').value,dur:+$('dur').value,delay:+$('delay').value,group:$('group').value,same:$('same').value,
+      trans:$('trans').value,speed:$('speed').value,auto:+$('auto').value,first:$('first').checked};
+    let raw=await hf.text();
+    if(!CHK.ok)throw Error('Some required files are missing or invalid. See the file check above.');
+    for(const k of refsOf(raw).req.keys())if(!CHK.map.has(k))throw Error('File check is outdated, please reselect the files');
+    raw=inlineImgs(raw,CHK.map);
+    const styles=(raw.match(/<style[\s\S]*?<\/style>/gi)||[]).join('');
+    raw=raw.replace(/<style[\s\S]*?<\/style>/gi,'');
+    const slides=raw.split(new RegExp('<'+'!--\\s*slide\\s*--'+'>','i')).filter(c=>c.trim()).map(c=>styles+c);
+    if(!slides.length)throw Error('No slides found in the HTML file');
+    log('Total slides: '+slides.length);
+
+    // 1) Browser: render + measure + screenshots
+    const caps=[];
+    for(const [k,html] of slides.entries()){
+      log(`Slide ${k+1}/${slides.length}: rendering...`);
+      caps.push(await capture(html,/\$\$|\\\(|\\\[/.test(html)));
+      $('bar').firstChild.style.width=((k+1)/slides.length*70)+'%';
+    }
+
+    // 2) Server: layout + animation logic (only small JSON is sent, no images)
+    log('Contacting server...');
+    const plan=await callPlan({g,slides:caps.map(c=>({bg:c.bg,items:c.items.map(({png,...r})=>r)}))});
+    if(!plan.slides||plan.slides.length!=caps.length)throw Error('Bad response from server');
+    $('bar').firstChild.style.width='80%';
+
+    // 3) Browser: build the file from the server's instructions
+    log('Building file...');
+    const pptx=new PptxGenJS();
+    pptx.defineLayout({name:'W',width:13.333,height:7.5});pptx.layout='W';
+    plan.slides.forEach((ps,k)=>{
+      if(ps.shapes.length!=caps[k].items.length)throw Error('Bad response from server');
+      const s=pptx.addSlide();s.background={color:ps.bg};
+      ps.shapes.forEach((sh,idx)=>{
+        if(sh.k=='i')s.addImage({data:caps[k].items[idx].png.replace(/^data:/,''),x:sh.x,y:sh.y,w:sh.w,h:sh.h});
+        else s.addText(sh.text,sh.o);
+      });
+    });
+    const zip=await JSZip.loadAsync(await pptx.write({outputType:'arraybuffer'}));
+    for(const [k,ps] of plan.slides.entries()){
+      const p=`ppt/slides/slide${k+1}.xml`;const x=await zip.file(p).async('string');
+      const ids=[...x.matchAll(/<p:cNvPr id="(\d+)"/g)].map(m=>m[1]).slice(1);
+      const inj=ps.inject.replace(/@@(\d+)@@/g,(m,i)=>ids[+i]);
+      zip.file(p,x.replace('</p:sld>',inj+'</p:sld>'));
+    }
+    const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+    const a=$('dl');a.href=URL.createObjectURL(blob);a.style.display='block';
+    $('bar').firstChild.style.width='100%';log('Done! Your file is ready.');
+  }catch(e){log('❌ '+e.message);console.error(e)}
+  running=false;refreshGo();
+};
+
+// ---------- Library loader with percentage progress ----------
+const LIBS=[
+ {name:'JSZip',test:()=>window.JSZip,urls:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js']},
+ {name:'PptxGenJS',test:()=>window.PptxGenJS,urls:['https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js','https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js']},
+ {name:'html-to-image',test:()=>window.htmlToImage,urls:['https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js','https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js']},
+];
+const setP=f=>{const v=Math.round(Math.min(Math.max(f,0),1)*100);$('libs_p').textContent=v+'%';$('libs_b').style.width=v+'%'};
+async function fetchProg(url,cb){
+  const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);
+  const len=+r.headers.get('content-length')||0;
+  if(!r.body){const x=await r.text();cb(1);return x}
+  const rd=r.body.getReader(),dec=new TextDecoder();let got=0,txt='';
+  for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});cb(len?Math.min(got/len,.99):Math.min(.9,got/1e6))}
+  cb(1);return txt+dec.decode();
+}
+const addTag=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function loadLibs(){
+  const t=$('libs_t'),r=$('libs_r');
+  $('libs').classList.remove('hidden');r.classList.add('hidden');libsReady=false;refreshGo();setP(0);
+  try{
+    for(const [i,L] of LIBS.entries()){
+      if(!L.test()){
+        t.textContent=`Loading ${L.name} (${i+1}/${LIBS.length})...`;
+        let ok=false;
+        for(const u of L.urls){
+          try{
+            const code=await fetchProg(u,f=>setP((i+f)/LIBS.length));
+            const s=document.createElement('script');s.textContent=code;document.head.appendChild(s);
+          }catch(e){try{await addTag(u)}catch(e2){}}
+          if(L.test()){ok=true;break}
+        }
+        if(!ok)throw Error(L.name+' could not be loaded');
+      }
+      setP((i+1)/LIBS.length);
+    }
+    t.textContent='Libraries ready';libsReady=true;refreshGo();
+    setTimeout(()=>$('libs').classList.add('hidden'),900);
+  }catch(e){t.textContent=e.message+'. Check your connection.';r.classList.remove('hidden')}
+}
+$('libs_r').onclick=loadLibs;
+let MJCODE='';
+async function getMJ(){
+  if(MJCODE)return MJCODE;
+  $('libs').classList.remove('hidden');$('libs_t').textContent='Loading MathJax...';setP(0);
+  for(const u of [MJ,'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js']){
+    try{MJCODE=await fetchProg(u,setP);break}catch(e){}
+  }
+  $('libs').classList.add('hidden');
+  if(!MJCODE)throw Error('MathJax failed to load (check your internet connection)');
+  return MJCODE;
+}
+
+// ---------- Tabs ----------
+function tab(n){
+  for(const k of ['convert','prompt']){
+    $('p_'+k).classList.toggle('hidden',k!=n);
+    const b=$('t_'+k),on=k==n;
+    b.classList.toggle('bg-indigo-600',on);b.classList.toggle('text-white',on);b.classList.toggle('shadow',on);
+    b.classList.toggle('text-slate-600',!on);b.classList.toggle('dark:text-slate-300',!on);
+  }
+}
+
+// ---------- Prompt builder (base text comes from the server) ----------
+let BASE_PROMPT='';
+function buildPrompt(){
+  const v=id=>$(id).value.trim();
+  return BASE_PROMPT+'\n\n'+
+    `Topic / content: ${v('p_topic')}\n`+
+    `Number of slides: ${v('p_slides')||0}\n`+
+    `Style / theme / colors: ${v('p_style')}\n`+
+    `Special effects wanted (e.g. spotlight on right, then left): ${v('p_effects')}\n`+
+    `Language: ${v('p_lang')}\n`+
+    `Changes to the reference (if any): ${v('p_changes')}`;
+}
+const updPrompt=()=>{$('p_out').value=BASE_PROMPT?buildPrompt():'Loading prompt from server...'};
+['p_topic','p_slides','p_style','p_effects','p_lang','p_changes'].forEach(id=>$(id).addEventListener('input',updPrompt));
+async function loadPrompt(){
+  for(let a=0;a<3;a++){
+    try{
+      const r=await fetch('/api/prompt');if(!r.ok)throw Error();
+      BASE_PROMPT=(await r.json()).base;updPrompt();return;
+    }catch(e){await sleep(1000*(a+1))}
+  }
+  $('p_out').value='Could not load the prompt from the server. Check your connection and reload.';
+}
+$('p_copy').onclick=async()=>{
+  if(!BASE_PROMPT)return;
+  const b=$('p_copy');
+  try{await navigator.clipboard.writeText($('p_out').value)}catch(e){$('p_out').select();document.execCommand('copy')}
+  b.textContent='Copied!';setTimeout(()=>b.textContent='Copy prompt',1500);
+};
+
+// ---------- Start ----------
+$('html').addEventListener('change',runCheck);
+$('imgs').addEventListener('change',runCheck);
+tab('convert');updPrompt();refreshGo();
+ping();loadPrompt();loadLibs();
+</script></body></html>
