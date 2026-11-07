@@ -12,8 +12,75 @@ MAX_ITEMS = 400
 MAX_TEXT = 8000
 
 EFF = {"fade": (10, True), "appear": (1, False)}
-TRANS = {"fade": "<p:fade/>", "push": '<p:push dir="l"/>', "wipe": '<p:wipe dir="l"/>', "none": ""}
-SPEEDS = ("slow", "med", "fast")
+DIRS = ("l", "r", "u", "d")
+NS_MC = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
+NS_P14 = 'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main"'
+NS_P159 = 'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"'
+
+
+def _hv(d):
+    return "vert" if d in ("l", "r") else "horz"
+
+
+def _io(d):
+    return "in" if d in ("l", "u") else "out"
+
+
+def _lr(d):
+    return "r" if d == "r" else "l"
+
+
+def _corner(d):
+    return {"l": "ld", "r": "ru", "u": "lu", "d": "rd"}[d]
+
+
+TRANS = {
+    "none": lambda d: "",
+    # Subtle
+    "fade": lambda d: "<p:fade/>",
+    "morph": lambda d: '<p159:morph option="byObject"/>',
+    "cut": lambda d: "<p:cut/>",
+    "cutblack": lambda d: '<p:cut thruBlk="1"/>',
+    "fadeblack": lambda d: '<p:fade thruBlk="1"/>',
+    "push": lambda d: f'<p:push dir="{d}"/>',
+    "wipe": lambda d: f'<p:wipe dir="{d}"/>',
+    "cover": lambda d: f'<p:cover dir="{d}"/>',
+    "pull": lambda d: f'<p:pull dir="{d}"/>',
+    "split": lambda d: f'<p:split orient="{_hv(d)}" dir="{_io(d)}"/>',
+    "randomBar": lambda d: f'<p:randomBar dir="{_hv(d)}"/>',
+    "shape_circle": lambda d: "<p:circle/>",
+    "shape_diamond": lambda d: "<p:diamond/>",
+    "shape_plus": lambda d: "<p:plus/>",
+    "wedge": lambda d: "<p:wedge/>",
+    "wheel": lambda d: '<p:wheel spokes="4"/>',
+    "zoom": lambda d: f'<p:zoom dir="{_io(d)}"/>',
+    # Exciting
+    "dissolve": lambda d: "<p:dissolve/>",
+    "checker": lambda d: f'<p:checker dir="{_hv(d)}"/>',
+    "blinds": lambda d: f'<p:blinds dir="{_hv(d)}"/>',
+    "comb": lambda d: f'<p:comb dir="{_hv(d)}"/>',
+    "strips": lambda d: f'<p:strips dir="{_corner(d)}"/>',
+    "newsflash": lambda d: "<p:newsflash/>",
+    "random": lambda d: "<p:random/>",
+    "vortex": lambda d: f'<p14:vortex dir="{d}"/>',
+    "switch": lambda d: f'<p14:switch dir="{_lr(d)}"/>',
+    "flip": lambda d: f'<p14:flip dir="{_lr(d)}"/>',
+    "ripple": lambda d: '<p14:ripple dir="center"/>',
+    "honeycomb": lambda d: "<p14:honeycomb/>",
+    "prism": lambda d: "<p14:prism/>",
+    "doors": lambda d: f'<p14:doors dir="{_hv(d)}"/>',
+    "window": lambda d: f'<p14:window dir="{_hv(d)}"/>',
+    "ferris": lambda d: f'<p14:ferris dir="{_lr(d)}"/>',
+    "gallery": lambda d: f'<p14:gallery dir="{_lr(d)}"/>',
+    "conveyor": lambda d: f'<p14:conveyor dir="{_lr(d)}"/>',
+    "pan": lambda d: f'<p14:pan dir="{d}"/>',
+    "glitter": lambda d: f'<p14:glitter pattern="diamond" dir="{d}"/>',
+    "warp": lambda d: f'<p14:warp dir="{_io(d)}"/>',
+    "flythrough": lambda d: f'<p14:flythrough dir="{_io(d)}"/>',
+    "flash": lambda d: "<p14:flash/>",
+    "shred": lambda d: f'<p14:shred pattern="strip" dir="{_io(d)}"/>',
+    "reveal": lambda d: f'<p14:reveal dir="{_lr(d)}"/>',
+}
 
 
 def num(v, d=0.0, lo=-1e6, hi=1e6):
@@ -50,8 +117,9 @@ def clean_settings(g):
         "delay": num(g.get("delay"), 0, 0, 60),
         "group": pick(g.get("group"), ("after", "click"), "after"),
         "same": pick(g.get("same"), ("with", "after"), "with"),
-        "trans": pick(g.get("trans"), TRANS, "push"),
-        "speed": pick(g.get("speed"), SPEEDS, "med"),
+        "trans": pick(g.get("trans"), TRANS, "fade"),
+        "dir": pick(g.get("dir"), DIRS, "l"),
+        "tdur": num(g.get("tdur"), 1, 0.1, 10),
         "auto": num(g.get("auto"), 0, 0, 3600),
         "first": bool(g.get("first")),
     }
@@ -164,8 +232,19 @@ def transition(n, g):
     kind = "none" if (n == 1 and g["first"]) else g["trans"]
     if kind == "none" and not g["auto"]:
         return ""
+    spd = "fast" if g["tdur"] < 0.75 else "slow" if g["tdur"] > 1.5 else "med"
     adv = f' advTm="{int(g["auto"] * 1000)}"' if g["auto"] else ""
-    return f'<p:transition spd="{g["speed"]}"{adv}>{TRANS[kind]}</p:transition>'
+    inner = TRANS[kind](g["dir"])
+    if kind == "none":
+        return f'<p:transition spd="{spd}"{adv}></p:transition>'
+    req = "p159" if kind == "morph" else "p14"
+    ms = int(g["tdur"] * 1000)
+    return (
+        f'<mc:AlternateContent {NS_MC}><mc:Choice {NS_P14} {NS_P159} Requires="{req}">'
+        f'<p:transition spd="{spd}" p14:dur="{ms}"{adv}>{inner}</p:transition></mc:Choice>'
+        f'<mc:Fallback><p:transition spd="{spd}"{adv}><p:fade/></p:transition></mc:Fallback>'
+        f'</mc:AlternateContent>'
+    )
 
 
 # ---------- layout -> shape instructions ----------
@@ -195,13 +274,14 @@ def shape_of(it):
 
 
 def build_plan(body):
-    g = clean_settings(body.get("g"))
+    gl = clean_settings(body.get("g"))
     slides = body.get("slides")
     if not isinstance(slides, list) or not 0 < len(slides) <= MAX_SLIDES:
         raise ValueError("Invalid slide list")
     out = []
     for n, sl in enumerate(slides, 1):
         sl = sl if isinstance(sl, dict) else {}
+        g = clean_settings(sl["g"]) if isinstance(sl.get("g"), dict) else gl
         raw = sl.get("items") or []
         if not isinstance(raw, list) or len(raw) > MAX_ITEMS:
             raise ValueError(f"Slide {n}: too many elements")
