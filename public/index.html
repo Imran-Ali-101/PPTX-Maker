@@ -40,6 +40,10 @@ html,body{background:#f8fafc}
 #paste_modal.open{opacity:1;pointer-events:auto}
 #paste_modal .box{transform:scale(.92) translateY(12px);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
 #paste_modal.open .box{transform:none;opacity:1}
+#help_modal,#flow_modal{opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(15,23,42,.55);backdrop-filter:blur(4px)}
+#help_modal.open,#flow_modal.open{opacity:1;pointer-events:auto}
+#help_modal .box,#flow_modal .box{transform:scale(.92) translateY(12px);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#help_modal.open .box,#flow_modal.open .box{transform:none;opacity:1}
 button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -175,9 +179,15 @@ button{-webkit-tap-highlight-color:transparent}
   <div class="card">
    <div class="mb-4 flex items-center gap-2"><span class="step">1</span><h2 class="font-semibold">Describe your deck</h2></div>
    <div class="grid gap-3 sm:grid-cols-2">
-    <div class="sm:col-span-2"><label class="lbl">Topic / content</label><input id="p_topic" class="inp" placeholder="e.g. How photosynthesis works"></div>
-    <div><label class="lbl">Number of slides</label><input id="p_slides" type="number" min="0" value="0" class="inp"></div>
-    <div><label class="lbl">Language</label><input id="p_lang" class="inp" value="English"></div>
+    <div class="sm:col-span-2">
+     <div class="mb-1.5 flex items-center justify-between gap-2">
+      <label class="lbl !mb-0" for="p_plan">Slide plan: how many slides, and what goes on each</label>
+      <button type="button" id="help_open" class="flex shrink-0 items-center gap-1 rounded-lg bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900 transition hover:bg-amber-200 active:scale-95"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white">?</span>Help</button>
+     </div>
+     <textarea id="p_plan" rows="8" class="inp" placeholder="Total slides: 4&#10;Slide 1: Title and subtitle...&#10;Slide 2: Heading and 3 points...&#10;(tap Help to see an example)"></textarea>
+     <p id="p_warn" class="mt-1 min-h-[1rem] text-xs font-medium text-red-600"></p>
+    </div>
+    <div class="sm:col-span-2"><label class="lbl">Language</label><input id="p_lang" class="inp" value="English"></div>
     <div class="sm:col-span-2"><label class="lbl">Style / theme / colors</label><input id="p_style" class="inp" placeholder="e.g. dark navy, neon accents, minimal"></div>
     <div class="sm:col-span-2"><label class="lbl">Special effects (e.g. spotlight on right, then left)</label><input id="p_effects" class="inp"></div>
     <div class="sm:col-span-2"><label class="lbl">Changes to the reference .pptx (if you attach one)</label><textarea id="p_changes" rows="2" class="inp"></textarea></div>
@@ -187,7 +197,7 @@ button{-webkit-tap-highlight-color:transparent}
    <div class="mb-3 flex items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="step">2</span><h2 class="font-semibold">Copy into your AI</h2></div>
     <button id="p_copy" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 active:scale-95">Copy prompt</button></div>
    <textarea id="p_out" readonly class="inp h-72 font-mono text-xs"></textarea>
-   <p class="mt-2 text-xs text-slate-500">Save the AI's HTML output as a .html file, then use the Convert tab.</p>
+   <p class="mt-2 text-xs text-slate-500">Paste this into Claude, copy the HTML it gives you, then use Paste Code in the Convert tab.</p>
   </div>
  </section>
 
@@ -228,6 +238,48 @@ button{-webkit-tap-highlight-color:transparent}
    <button type="button" id="paste_cancel" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[.98]">Cancel</button>
    <button type="button" id="paste_save" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110 active:scale-[.98]">Use this code</button>
   </div>
+ </div>
+</div>
+
+<!-- Help: what to paste -->
+<div id="help_modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+ <div class="box max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl">
+  <div class="flex items-center gap-3">
+   <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-lg font-bold text-amber-700">?</span>
+   <h3 class="text-lg font-bold text-slate-900">What to write in the Slide plan box</h3>
+  </div>
+  <p class="mt-3 text-sm leading-relaxed text-slate-600">Write your deck slide by slide. Claude will build exactly what you list, so the clearer you are, the better the result.</p>
+  <ul class="mt-3 space-y-1.5 text-sm text-slate-700">
+   <li class="flex gap-2"><span class="text-indigo-600">✔</span><span>Start with the <b>total number of slides</b>.</span></li>
+   <li class="flex gap-2"><span class="text-indigo-600">✔</span><span>For each slide, write the <b>heading and the exact text</b> you want.</span></li>
+   <li class="flex gap-2"><span class="text-indigo-600">✔</span><span>Mention <b>visuals</b> (icon, diagram, equation, shape) if you want any.</span></li>
+   <li class="flex gap-2"><span class="text-indigo-600">✔</span><span>Say the <b>order of appearance</b> if items should come one by one.</span></li>
+   <li class="flex gap-2"><span class="text-indigo-600">✔</span><span>Any language works. You can paste notes from a document too.</span></li>
+  </ul>
+  <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Example</p>
+  <pre id="help_ex" class="mt-1.5 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-700"></pre>
+  <div class="mt-4 grid grid-cols-2 gap-3">
+   <button type="button" id="help_copy" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[.98]">Copy example</button>
+   <button type="button" id="help_close" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110 active:scale-[.98]">Got it</button>
+  </div>
+ </div>
+</div>
+
+<!-- After copy: next steps -->
+<div id="flow_modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+ <div class="box max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl">
+  <div class="flex items-center gap-3">
+   <span class="text-2xl leading-none">✅</span>
+   <h3 class="text-lg font-bold text-slate-900">Prompt copied! What next?</h3>
+  </div>
+  <ol class="mt-4 space-y-3 text-sm text-slate-700">
+   <li class="flex gap-3"><span class="step">1</span><span>Go to <a href="https://claude.ai" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 underline underline-offset-2">claude.ai</a> and start a new chat.</span></li>
+   <li class="flex gap-3"><span class="step">2</span><span>Paste this prompt and send it. If you have a reference .pptx, attach it too.</span></li>
+   <li class="flex gap-3"><span class="step">3</span><span>Claude will reply with an <b>HTML code</b>. Copy that code.</span></li>
+   <li class="flex gap-3"><span class="step">4</span><span>Come back here, open the <a href="#convert" id="flow_go" class="font-semibold text-indigo-600 underline underline-offset-2">convert section</a>, tap <b>Paste Code</b> and paste it there.</span></li>
+  </ol>
+  <p class="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Tip: if the result is not perfect, tell Claude what to change in the same chat and copy the new HTML again.</p>
+  <button type="button" id="flow_close" class="mt-4 w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110 active:scale-[.98]">Okay, got it</button>
  </div>
 </div>
 
@@ -560,15 +612,15 @@ let BASE_PROMPT='';
 function buildPrompt(){
   const v=id=>$(id).value.trim();
   return BASE_PROMPT+'\n\n'+
-    `Topic / content: ${v('p_topic')}\n`+
-    `Number of slides: ${v('p_slides')||0}\n`+
+    `SLIDE PLAN (follow it exactly: build exactly the slides listed, in this order, with the content given for each slide. Do not add, remove or merge slides and do not invent extra content):\n${v('p_plan')}\n\n`+
     `Style / theme / colors: ${v('p_style')}\n`+
     `Special effects wanted (e.g. spotlight on right, then left): ${v('p_effects')}\n`+
     `Language: ${v('p_lang')}\n`+
     `Changes to the reference (if any): ${v('p_changes')}`;
 }
 const updPrompt=()=>{$('p_out').value=BASE_PROMPT?buildPrompt():'Loading prompt from server...'};
-['p_topic','p_slides','p_style','p_effects','p_lang','p_changes'].forEach(id=>$(id).addEventListener('input',updPrompt));
+['p_plan','p_style','p_effects','p_lang','p_changes'].forEach(id=>$(id).addEventListener('input',updPrompt));
+$('p_plan').addEventListener('input',()=>{$('p_warn').textContent=''});
 async function loadPrompt(){
   for(let a=0;a<3;a++){
     try{
@@ -580,9 +632,15 @@ async function loadPrompt(){
 }
 $('p_copy').onclick=async()=>{
   if(!BASE_PROMPT)return;
+  if(!$('p_plan').value.trim()){
+    $('p_warn').textContent='Please write your slide plan first. Tap Help to see an example.';
+    $('p_plan').focus();
+    return;
+  }
   const b=$('p_copy');
   try{await navigator.clipboard.writeText($('p_out').value)}catch(e){$('p_out').select();document.execCommand('copy')}
   b.textContent='Copied!';setTimeout(()=>b.textContent='Copy prompt',1500);
+  openM('flow_modal');
 };
 
 
@@ -707,6 +765,43 @@ $('paste_save').onclick=()=>{
     $('paste_err').textContent='Your browser could not use the pasted code. Save it as a .html file and upload it instead.';
   }
 };
+
+// ---------- Help and next-steps popups ----------
+const HELP_EXAMPLE=`Total slides: 5
+
+Slide 1 (title): Title "How Photosynthesis Works", subtitle "Class 8 Science". A glowing sun icon at the top right.
+Slide 2: Heading "What is photosynthesis?". Two lines: plants make their own food using sunlight; it happens in the leaves. Show a simple leaf diagram.
+Slide 3: Heading "What a plant needs". Three items appearing one by one: sunlight, water, carbon dioxide, each with an icon.
+Slide 4: Heading "The equation". Show 6CO2 + 6H2O -> C6H12O6 + 6O2 as an equation.
+Slide 5 (ending): Heading "Key takeaways" with 3 short points.`;
+function openM(id){
+  $(id).classList.add('open');
+  document.documentElement.style.overflow='hidden';
+  document.body.style.overflow='hidden';
+}
+function closeM(id){
+  $(id).classList.remove('open');
+  document.documentElement.style.overflow='';
+  document.body.style.overflow='';
+}
+$('help_ex').textContent=HELP_EXAMPLE;
+$('help_open').onclick=()=>openM('help_modal');
+$('help_close').onclick=()=>closeM('help_modal');
+$('help_copy').onclick=async()=>{
+  const b=$('help_copy');
+  try{await navigator.clipboard.writeText(HELP_EXAMPLE)}
+  catch(e){const r=document.createRange();r.selectNodeContents($('help_ex'));const x=getSelection();x.removeAllRanges();x.addRange(r);document.execCommand('copy')}
+  b.textContent='Copied!';setTimeout(()=>b.textContent='Copy example',1500);
+};
+$('flow_close').onclick=()=>closeM('flow_modal');
+$('flow_go').onclick=e=>{
+  e.preventDefault();
+  closeM('flow_modal');
+  tab('convert');
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+for(const id of ['help_modal','flow_modal'])$(id).addEventListener('click',e=>{if(e.target===$(id))closeM(id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of ['help_modal','flow_modal'])closeM(id)});
 
 // ---------- Start ----------
 $('html').addEventListener('change',runCheck);
