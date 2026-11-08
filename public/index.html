@@ -36,6 +36,10 @@ html,body{background:#f8fafc}
 #welcome.open{opacity:1;pointer-events:auto}
 #welcome .box{transform:scale(.9) translateY(16px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1) .1s,opacity .4s ease .1s}
 #welcome.open .box{transform:none;opacity:1}
+#paste_modal{opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(15,23,42,.55);backdrop-filter:blur(4px)}
+#paste_modal.open{opacity:1;pointer-events:auto}
+#paste_modal .box{transform:scale(.92) translateY(12px);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#paste_modal.open .box{transform:none;opacity:1}
 button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -61,7 +65,10 @@ button{-webkit-tap-highlight-color:transparent}
  <section id="p_convert" class="space-y-4">
   <div class="card anim-up d2">
    <div class="mb-4 flex items-center gap-2"><span class="step">1</span><h2 class="font-semibold">Files</h2></div>
-   <label class="lbl">HTML file (slides separated by &lt;!-- slide --&gt;)</label>
+  <div class="mb-1.5 flex items-center justify-between gap-2">
+    <label class="lbl !mb-0">HTML file (slides separated by &lt;!-- slide --&gt;)</label>
+    <button type="button" id="paste_open" class="shrink-0 rounded-lg bg-slate-800 px-3 py-1 text-xs font-semibold text-white transition hover:bg-slate-700 active:scale-95">Paste Code</button>
+   </div>
    <input type="file" id="html" accept=".html,.htm" class="inp cursor-pointer file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1 file:text-sm file:font-medium file:text-white">
    <label class="lbl mt-4">Images used in the HTML (optional, multiple). Matched by file name, any path works.</label>
    <input type="file" id="imgs" accept="image/*" multiple class="inp cursor-pointer file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-1 file:text-sm file:font-medium file:text-white">
@@ -204,6 +211,22 @@ button{-webkit-tap-highlight-color:transparent}
     <a href="https://www.linkedin.com/in/imran-ali101/" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-[#0A66C2] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 active:scale-[.97]">LinkedIn</a>
    </div>
    <button id="w_close" class="mt-4 w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110 active:scale-[.98]">Get started</button>
+  </div>
+ </div>
+</div>
+
+<!-- Paste Code -->
+<div id="paste_modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+ <div class="box w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl">
+  <div class="flex items-center justify-between gap-2">
+   <h3 class="text-lg font-bold text-slate-900">Paste HTML code</h3>
+   <button type="button" id="paste_clip" class="rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-95">Paste from clipboard</button>
+  </div>
+  <textarea id="paste_ta" spellcheck="false" placeholder="Paste the full HTML code here..." class="inp mt-3 h-64 resize-none font-mono text-xs"></textarea>
+  <p id="paste_err" class="mt-2 min-h-[1rem] text-xs font-medium text-red-600"></p>
+  <div class="mt-2 grid grid-cols-2 gap-3">
+   <button type="button" id="paste_cancel" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[.98]">Cancel</button>
+   <button type="button" id="paste_save" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110 active:scale-[.98]">Use this code</button>
   </div>
  </div>
 </div>
@@ -640,6 +663,50 @@ function showWelcomeOnce(){
 }
 $('w_close').onclick=closeWelcome;
 $('welcome').addEventListener('click',e=>{if(e.target===$('welcome'))closeWelcome()});
+
+
+// ---------- Paste code ----------
+function openPaste(){
+  $('paste_err').textContent='';
+  $('paste_modal').classList.add('open');
+  document.documentElement.style.overflow='hidden';
+  document.body.style.overflow='hidden';
+  setTimeout(()=>$('paste_ta').focus(),350);
+}
+function closePaste(){
+  $('paste_modal').classList.remove('open');
+  document.documentElement.style.overflow='';
+  document.body.style.overflow='';
+}
+$('paste_open').onclick=openPaste;
+$('paste_cancel').onclick=closePaste;
+$('paste_modal').addEventListener('click',e=>{if(e.target===$('paste_modal'))closePaste()});
+$('paste_clip').onclick=async()=>{
+  try{$('paste_ta').value=await navigator.clipboard.readText();$('paste_err').textContent=''}
+  catch(e){$('paste_err').textContent='Clipboard access blocked. Long-press the box and choose Paste.'}
+};
+$('paste_save').onclick=()=>{
+  const code=$('paste_ta').value.trim();
+  if(!code){
+    $('paste_err').textContent='Please paste your HTML code first.';
+    return;
+  }
+  const hasSlide=new RegExp('<'+'!--\\s*slide\\s*--'+'>','i').test(code);
+  const hasType=code.indexOf('data-type')>-1;
+  if(!hasSlide&&!hasType){
+    $('paste_err').textContent='This does not look like PPTX Maker HTML (no data-type or slide comment found).';
+    return;
+  }
+  try{
+    const dt=new DataTransfer();
+    dt.items.add(new File([code],'pasted.html',{type:'text/html'}));
+    $('html').files=dt.files;
+    $('html').dispatchEvent(new Event('change'));
+    closePaste();
+  }catch(e){
+    $('paste_err').textContent='Your browser could not use the pasted code. Save it as a .html file and upload it instead.';
+  }
+};
 
 // ---------- Start ----------
 $('html').addEventListener('change',runCheck);
