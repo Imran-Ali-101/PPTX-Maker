@@ -89,7 +89,7 @@ button{-webkit-tap-highlight-color:transparent}
     <div><label class="lbl">Animation</label><select id="anim" class="inp"><option>fade</option><option>appear</option></select></div>
     <div><label class="lbl">Duration (s)</label><input id="dur" type="number" step="0.1" value="0.5" class="inp"></div>
     <div><label class="lbl">Delay (s)</label><input id="delay" type="number" step="0.1" value="0" class="inp"></div>
-    <div><label class="lbl">New group</label><select id="group" class="inp"><option value="after">After previous</option><option value="click">On click</option></select></div>
+    <div><label class="lbl">New group</label><select id="group" class="inp"><option value="click">On click</option><option value="after">After previous</option></select></div>
     <div><label class="lbl">Same order, rest</label><select id="same" class="inp"><option value="with">With previous</option><option value="after">After previous</option></select></div>
    </div>
   </div>
@@ -188,9 +188,9 @@ button{-webkit-tap-highlight-color:transparent}
      <p id="p_warn" class="mt-1 min-h-[1rem] text-xs font-medium text-red-600"></p>
     </div>
     <div class="sm:col-span-2"><label class="lbl">Language</label><input id="p_lang" class="inp" value="English"></div>
-    <div class="sm:col-span-2"><label class="lbl">Style / theme / colors</label><input id="p_style" class="inp" placeholder="e.g. dark navy, neon accents, minimal"></div>
+    <div class="sm:col-span-2"><label class="lbl">Style / theme / colors</label><input id="p_style" class="inp" placeholder="e.g. dark navy, neon accents, minimal" value="white"></div>
     <div><label class="lbl">Special effect: slide transition</label><select id="p_trans" class="inp"></select></div>
-    <div><label class="lbl">Element animation</label><select id="p_anim" class="inp"><option value="fade">Fade</option><option value="appear">Appear</option><option value="mix">Fade + Appear (mixed)</option><option value="none">No element animation</option></select></div>
+    <div><label class="lbl">Element animation</label><select id="p_anim" class="inp"><option value="mix">Fade + Appear (mixed)</option><option value="fade">Fade</option><option value="appear">Appear</option><option value="none">No element animation</option></select></div>
     <p class="text-xs text-slate-500 sm:col-span-2">Claude must use exactly what you pick here. Your choice is also set in the Convert tab automatically. For custom visual effects (e.g. a spotlight), describe them inside the slide plan.</p>
     <div class="sm:col-span-2"><label class="lbl">Changes to the reference .pptx (if you attach one)</label><textarea id="p_changes" rows="2" class="inp"></textarea></div>
    </div>
